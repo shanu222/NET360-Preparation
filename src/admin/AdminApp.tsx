@@ -4236,6 +4236,19 @@ export default function AdminApp() {
     return () => controller.abort();
   }, [authToken, ready, activeSection]);
 
+  // Question Bank Explorer opens as ?view=question-bank on any admin route (often /admin/dashboard).
+  // That route does not load mcq-structure by section, so fetch it explicitly for this view.
+  useEffect(() => {
+    if (!authToken || !ready || !isQuestionBankView) return;
+    const controller = new AbortController();
+    void loadAdminDataRef.current(authToken, {
+      datasets: ['mcq-structure'],
+      notify: true,
+      signal: controller.signal,
+    });
+    return () => controller.abort();
+  }, [authToken, ready, isQuestionBankView]);
+
   // Keep the open admin section fresh when returning to the tab — no manual refresh required.
   useEffect(() => {
     if (!authToken || !ready) return;
