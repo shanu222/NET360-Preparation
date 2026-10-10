@@ -414,6 +414,7 @@ export function Videos() {
                 ref={videoElRef}
                 className="aspect-video w-full bg-black"
                 controls
+                controlsList="nodownload"
                 playsInline
                 preload="metadata"
                 poster={
@@ -421,6 +422,8 @@ export function Videos() {
                 }
                 src={playbackUrl}
                 onLoadedData={capturePlayingFrame}
+                onContextMenu={(event) => event.preventDefault()}
+                onDragStart={(event) => event.preventDefault()}
               />
             ) : null}
           </div>
