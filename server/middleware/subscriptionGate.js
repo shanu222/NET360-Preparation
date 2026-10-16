@@ -4,7 +4,26 @@ import {
   trialIsActive,
 } from '../lib/subscriptionAccess.js';
 import { logAuthDebug, normalizeAuthDebugRoute } from '../lib/authDebug.js';
-import { applyDemoAllowance } from '../lib/demoMode.js';
+import { applyDemoAllowance, isPreparationDemoStart } from '../lib/demoMode.js';
+import { TestSessionModel } from '../models/TestSession.js';
+
+function hasPreparationAccess(entitlementSnapshot) {
+  const prep = entitlementSnapshot?.preparation;
+  return Boolean(entitlementSnapshot?.paidServices?.preparation?.allowed)
+    || Boolean(prep?.allowed && prep.source !== 'legacy');
+}
+
+/** Section/topic tests launched from Preparation Material run on /api/tests but belong to Preparation. */
+async function isPreparationTestRequest(req, fullPath, userId) {
+  if (req.method === 'POST' && fullPath.startsWith('/api/tests/start')) {
+    return isPreparationDemoStart(req.body);
+  }
+  if (fullPath.startsWith('/api/tests/attempts')) return true;
+  const sessionId = String(req.params?.sessionId || '').trim();
+  if (!sessionId || !/^[a-f0-9]{24}$/i.test(sessionId)) return false;
+  const session = await TestSessionModel.findOne({ _id: sessionId, userId }).select('mode').lean();
+  return String(session?.mode || '') === 'topic';
+}
 
 /**
  * After auth: sync trial/paid expiry in Mongo, then require tests/community/study-plan access.
@@ -63,6 +82,9 @@ export function requireTrialOrPremiumContent(UserModel, resolveEntitlements) {
         : null;
       let allowed = Boolean(serviceAccess?.allowed)
         || Boolean(preparationEntitlement?.allowed && preparationEntitlement.source !== 'legacy');
+      if (!allowed && serviceType === 'tests' && hasPreparationAccess(entitlementSnapshot)) {
+        allowed = await isPreparationTestRequest(req, fullPath, req.user._id);
+      }
       if (!allowed && fresh?.demoMode?.startedAt) {
         const demo = await applyDemoAllowance({ UserModel, req, res, user: fresh, serviceType, fullPath });
         if (demo.limitReached) {
