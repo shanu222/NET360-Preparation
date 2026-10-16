@@ -6,6 +6,14 @@ builder = "RAILPACK"
 # Never invoke vite. Safe even if dashboard still sets Build Command to npm run build
 # because package.json "build" → scripts/build-for-host.mjs skips when vite is absent.
 buildCommand = "node scripts/build-for-host.mjs"
+watchPatterns = [
+  "server/**",
+  "shared/**",
+  "package.json",
+  "package-lock.json",
+  "railway.toml",
+  "scripts/build-for-host.mjs",
+]
 
 [deploy]
 startCommand = "node server/index.js"
