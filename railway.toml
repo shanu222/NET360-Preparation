@@ -1,4 +1,5 @@
 # Railway production service for NET360 API only
+# Auto-deploys from main when a file under watchPatterns changes.
 # Frontend (Vite) is hosted on Vercel — do not run vite on Railway.
 
 [build]
