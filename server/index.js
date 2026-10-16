@@ -17049,6 +17049,9 @@ function buildManagedServiceDetail({
   const freeTrialActive = Boolean(access?.allowed && access?.source === 'legacy' && trialActive);
   const active = Boolean(access?.allowed);
   const lifecycleStatus = inferServiceLifecycleStatus({ ...access, freeTrialActive }, nowMs);
+  // An inactive module must not show another module's or a stale grant's window as if it were running.
+  const showWindow = lifecycleStatus !== 'inactive';
+  const expiresAt = showWindow ? (access?.expiresAt || manualGrant?.expiresAt) : null;
   return {
     key,
     label,
@@ -17059,9 +17062,9 @@ function buildManagedServiceDetail({
     freeTrialActive,
     paidPlanActive: active && String(access?.source || '') === 'manual',
     activatedBy: inferActivatedBy(access, manualGrant, sub, key),
-    startedAt: toIsoOrNull(access?.startsAt || manualGrant?.startsAt),
-    expiresAt: toIsoOrNull(access?.expiresAt || manualGrant?.expiresAt),
-    remainingDays: calculateRemainingDays(access?.expiresAt || manualGrant?.expiresAt, nowMs),
+    startedAt: showWindow ? toIsoOrNull(access?.startsAt || manualGrant?.startsAt) : null,
+    expiresAt: toIsoOrNull(expiresAt),
+    remainingDays: showWindow ? calculateRemainingDays(expiresAt, nowMs) : 0,
   };
 }
 
