@@ -316,17 +316,6 @@ export async function migrateSharedSubscriptionToIndependentPaidServices(UserMod
     }
   }
 
-  if (!updates['paidServices.videos'] && shouldMigratePaidServiceSlot(paid.videos)) {
-    const preparationGrant = normalizeManualGrant(paid.preparation);
-    if (isGrantActive(preparationGrant)) {
-      updates['paidServices.videos'] = {
-        ...preparationGrant,
-        notes: String(preparationGrant.notes || 'Registered from existing preparation access').slice(0, 300),
-      };
-      keys.push(PAID_SERVICE_TYPES.videos);
-    }
-  }
-
   if (!keys.length) return { migrated: false, keys: [] };
 
   await UserModel.updateOne({ _id: uid }, { $set: updates }, { runValidators: true });
