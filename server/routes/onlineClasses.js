@@ -2,6 +2,7 @@ import express from 'express';
 import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
 import { OnlineClassRegistrationModel } from '../models/OnlineClassRegistration.js';
+import { sendOnlineClassRegistrationEmails } from '../lib/onlineClassEmails.js';
 
 const CONFIG_KEY = 'ONLINE_CLASSES_CONTENT';
 
@@ -126,6 +127,8 @@ export function createOnlineClassesRouter({
   readConfigValue,
   writeConfigValue,
   deleteConfigValue,
+  listAdminNotificationEmails,
+  resolveWebBaseUrl,
 }) {
   const router = express.Router();
 
@@ -198,6 +201,33 @@ export function createOnlineClassesRouter({
         source: 'web',
       });
       res.status(201).json({ ok: true, id: String(doc._id) });
+
+      // Notify admins + the student by email after responding (never blocks or fails the request).
+      void (async () => {
+        let storedPlans = null;
+        try {
+          const raw = await readConfigValue('WEB_SUBSCRIPTION_PLANS');
+          storedPlans = raw ? JSON.parse(raw)?.plans || null : null;
+        } catch {
+          storedPlans = null;
+        }
+        let webBaseUrl = '';
+        try {
+          webBaseUrl = typeof resolveWebBaseUrl === 'function' ? resolveWebBaseUrl() : '';
+        } catch {
+          webBaseUrl = '';
+        }
+        const reg = typeof doc.toObject === 'function' ? doc.toObject() : doc;
+        const result = await sendOnlineClassRegistrationEmails(reg, {
+          listAdminEmails: listAdminNotificationEmails,
+          webBaseUrl,
+          storedPlans,
+        });
+        await OnlineClassRegistrationModel.updateOne(
+          { _id: doc._id },
+          { $set: { adminEmailsSent: result.adminSent, studentEmailSent: result.studentSent } },
+        ).catch(() => undefined);
+      })().catch((error) => console.warn(`[online-classes] notification failed: ${error?.message || error}`));
     } catch (error) {
       res.status(500).json({ error: error?.message || 'Could not save your registration. Please try again.' });
     }

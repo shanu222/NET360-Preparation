@@ -418,6 +418,11 @@ export function OnlineClassesRegistrationDialog({ open, onOpenChange, onNavigate
               <p className="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs">
                 <MessageCircle className="h-3.5 w-3.5" /> Keep your WhatsApp active
               </p>
+              {form.email ? (
+                <p className="mx-auto mt-2 max-w-md text-xs text-white/85">
+                  We have also sent a confirmation to <span className="font-semibold">{form.email}</span>.
+                </p>
+              ) : null}
             </div>
 
             <div className="space-y-4 bg-slate-50 px-3 py-4 sm:px-6 sm:py-5 [.dark_&]:bg-slate-950">

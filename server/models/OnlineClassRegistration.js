@@ -26,6 +26,8 @@ const onlineClassRegistrationSchema = new mongoose.Schema(
     },
     adminNote: { type: String, default: '', trim: true },
     source: { type: String, default: 'web' },
+    adminEmailsSent: { type: Number, default: 0 },
+    studentEmailSent: { type: Boolean, default: false },
   },
   { timestamps: true },
 );
