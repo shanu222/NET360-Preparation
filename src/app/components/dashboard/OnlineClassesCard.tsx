@@ -1,13 +1,21 @@
+import { useState } from 'react';
 import { GraduationCap } from 'lucide-react';
 import { isNativeRuntime } from '../../lib/nativeDiagnostics';
 import { openOnlineClassesWhatsApp, useOnlineClassesContent } from '../../lib/onlineClasses';
 import { Button } from '../ui/button';
+import { OnlineClassesRegistrationDialog } from './OnlineClassesRegistrationDialog';
 
-export function OnlineClassesCard() {
+interface OnlineClassesCardProps {
+  onNavigate?: (section: string) => void;
+}
+
+export function OnlineClassesCard({ onNavigate }: OnlineClassesCardProps = {}) {
   const content = useOnlineClassesContent();
   const nativeApp = isNativeRuntime();
+  const [formOpen, setFormOpen] = useState(false);
 
-  const register = () => openOnlineClassesWhatsApp();
+  // Android app keeps the WhatsApp flow; the website opens the registration form.
+  const register = () => (nativeApp ? openOnlineClassesWhatsApp() : setFormOpen(true));
 
   if (nativeApp) {
     return (
@@ -57,6 +65,7 @@ export function OnlineClassesCard() {
           </Button>
         </div>
       </div>
+      <OnlineClassesRegistrationDialog open={formOpen} onOpenChange={setFormOpen} onNavigate={onNavigate} />
     </article>
   );
 }

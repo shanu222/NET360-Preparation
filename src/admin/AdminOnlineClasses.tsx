@@ -100,7 +100,7 @@ export function AdminOnlineClasses() {
           <div>
             <CardTitle>Online Classes</CardTitle>
             <CardDescription>
-              Edit the Home/Dashboard card. The same text is shown on Web and Android. The Register button opens WhatsApp.
+              Edit the Home/Dashboard card. The same text is shown on Web and Android. On the website the Register button opens the registration form (students appear below); on Android it opens WhatsApp.
               {customized && meta.updatedAt ? ` Last saved ${new Date(meta.updatedAt).toLocaleString()} by ${meta.updatedByEmail || 'admin'}.` : ' Using built-in defaults until you save.'}
             </CardDescription>
           </div>

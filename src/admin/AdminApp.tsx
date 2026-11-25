@@ -79,6 +79,7 @@ import { AdminVideos } from './AdminVideos';
 import { AdminSitePromoImages } from './AdminSitePromoImages';
 import { AdminSubscriptionPlans } from './AdminSubscriptionPlans';
 import { AdminOnlineClasses } from './AdminOnlineClasses';
+import { AdminOnlineClassRegistrations } from './AdminOnlineClassRegistrations';
 import { ClosingMeritsPanel } from './ClosingMeritsPanel';
 import type { SubjectKey } from '../app/lib/mcq';
 import {
@@ -8646,6 +8647,7 @@ export default function AdminApp() {
           <AdminSitePromoImages />
           <AdminSubscriptionPlans />
           <AdminOnlineClasses />
+          <AdminOnlineClassRegistrations />
           <Card>
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">

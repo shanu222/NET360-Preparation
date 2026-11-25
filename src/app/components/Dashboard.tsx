@@ -293,7 +293,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         </div>
       </section>
 
-      <OnlineClassesCard />
+      <OnlineClassesCard onNavigate={onNavigate} />
 
       {showWebNustUpdates ? <NustUpdatesCard onOpenGuide={() => onNavigate('guide')} /> : null}
 

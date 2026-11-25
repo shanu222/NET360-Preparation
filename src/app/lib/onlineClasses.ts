@@ -87,3 +87,65 @@ export function openOnlineClassesWhatsApp() {
     'noopener,noreferrer',
   );
 }
+
+/* ---------- Website registration form ---------- */
+
+export type FscGroup = 'pre-engineering' | 'pre-medical';
+export type FscPart = 'part-1' | 'part-2';
+export type RegistrationStatus = 'new' | 'contacted' | 'enrolled' | 'not_interested';
+
+export const NET_ATTEMPT_OPTIONS = ['NET-I', 'NET-II', 'NET-III', 'NET-IV'] as const;
+export const ONLINE_CLASS_SUBJECTS = [
+  'All Subjects',
+  'Mathematics',
+  'Physics',
+  'Chemistry',
+  'Biology',
+  'English',
+  'Intelligence',
+] as const;
+
+export const FSC_GROUP_LABELS: Record<FscGroup, string> = {
+  'pre-engineering': 'Pre-Engineering',
+  'pre-medical': 'Pre-Medical',
+};
+
+export const FSC_PART_LABELS: Record<FscPart, string> = {
+  'part-1': 'FSc Part 1',
+  'part-2': 'FSc Part 2',
+};
+
+export const REGISTRATION_STATUS_LABELS: Record<RegistrationStatus, string> = {
+  new: 'New',
+  contacted: 'Contacted',
+  enrolled: 'Enrolled',
+  not_interested: 'Not interested',
+};
+
+export interface OnlineClassRegistrationInput {
+  fullName: string;
+  whatsapp: string;
+  email: string;
+  city: string;
+  preferredProgram: string;
+  netAttempt: string;
+  subjects: string[];
+  fscGroup: FscGroup | '';
+  fscPart: FscPart | '';
+  appearedInNetBefore: boolean | null;
+  previousNet: string;
+  previousNetYear: string;
+  previousNetScore: string;
+}
+
+export interface OnlineClassRegistration extends Omit<OnlineClassRegistrationInput, 'fscGroup' | 'fscPart' | 'appearedInNetBefore'> {
+  id: string;
+  userId: string | null;
+  accountEmail: string;
+  fscGroup: FscGroup;
+  fscPart: FscPart;
+  appearedInNetBefore: boolean;
+  status: RegistrationStatus;
+  adminNote: string;
+  createdAt: string;
+}
