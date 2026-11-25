@@ -171,10 +171,10 @@ export function AdminOnlineClassRegistrations() {
         ) : (
           <div className="space-y-3">
             {filtered.map((r) => (
-              <div key={r.id} className="rounded-xl border bg-white p-4 shadow-sm dark:bg-slate-900">
+              <div key={r.id} className="rounded-xl border bg-white p-4 shadow-sm [.dark_&]:bg-slate-900">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p className="font-semibold text-slate-900 dark:text-slate-100">{r.fullName}</p>
+                    <p className="font-semibold text-slate-900 [.dark_&]:text-slate-100">{r.fullName}</p>
                     <p className="text-xs text-slate-500">
                       Registered {new Date(r.createdAt).toLocaleString()}
                       {r.accountEmail ? ` · account ${r.accountEmail}` : ''}

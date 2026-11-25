@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
 import {
   BookOpen,
   CheckCircle2,
@@ -11,8 +11,6 @@ import {
   Users,
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { apiRequest } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
@@ -59,11 +57,30 @@ function formatPkr(value: number) {
   return `PKR ${Math.round(value).toLocaleString('en-PK')}`;
 }
 
+/** Explicit light/dark colours so the form never depends on page-level theme overrides. */
+const INPUT_CLASS =
+  'min-h-11 rounded-xl border-slate-300 bg-white text-base text-slate-900 placeholder:text-slate-400 shadow-none '
+  + 'focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-400/40 '
+  + '[.dark_&]:border-slate-600 [.dark_&]:bg-slate-800 [.dark_&]:text-slate-100 [.dark_&]:placeholder:text-slate-500 sm:text-sm';
+
+const PRIMARY_BTN =
+  'inline-flex items-center justify-center transition-colors min-h-12 w-full rounded-xl border-0 bg-gradient-to-r from-indigo-600 to-violet-600 px-6 text-base font-semibold text-white shadow-md '
+  + 'hover:from-indigo-500 hover:to-violet-500 disabled:opacity-60 sm:w-auto sm:min-h-11 sm:text-sm';
+
+const SECONDARY_BTN =
+  'inline-flex items-center justify-center transition-colors min-h-12 w-full rounded-xl border border-slate-300 bg-white px-6 text-base font-medium text-slate-700 shadow-none '
+  + 'hover:bg-slate-100 hover:text-slate-900 [.dark_&]:border-slate-600 [.dark_&]:bg-slate-800 [.dark_&]:text-slate-100 '
+  + '[.dark_&]:hover:bg-slate-700 [.dark_&]:hover:text-white sm:w-auto sm:min-h-11 sm:text-sm';
+
+function TextInput({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+  return <input {...props} className={cn('flex w-full min-w-0 border px-3 py-2 outline-none transition-[color,box-shadow]', INPUT_CLASS, className)} />;
+}
+
 function Section({ step, title, children }: { step: number; title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white/70 p-4 dark:border-slate-700 dark:bg-slate-900/50">
-      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-indigo-950 dark:text-slate-100">
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-xs font-bold text-white">
+    <section className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 [.dark_&]:border-slate-700 [.dark_&]:bg-slate-900">
+      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-indigo-950 [.dark_&]:text-slate-100 sm:text-[15px]">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-xs font-bold text-white">
           {step}
         </span>
         {title}
@@ -76,7 +93,7 @@ function Section({ step, title, children }: { step: number; title: string; child
 function FieldBlock({ label, required, htmlFor, children }: { label: string; required?: boolean; htmlFor?: string; children: ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={htmlFor} className="text-[13px] font-medium text-slate-700 dark:text-slate-200">
+      <Label htmlFor={htmlFor} className="text-[13px] font-medium leading-snug text-slate-700 [.dark_&]:text-slate-200">
         {label}
         {required ? <span className="ml-0.5 text-rose-500">*</span> : null}
       </Label>
@@ -91,16 +108,19 @@ function ChoicePills<T extends string>({
   onChange,
   labels,
   multi,
+  gridClass,
 }: {
   options: readonly T[];
   value: T | T[] | '';
   onChange: (next: T) => void;
   labels?: Partial<Record<T, string>>;
   multi?: boolean;
+  /** Layout for the pills; defaults to wrapping chips. */
+  gridClass?: string;
 }) {
   const isActive = (option: T) => (multi ? (value as T[]).includes(option) : value === option);
   return (
-    <div className="flex flex-wrap gap-2" role={multi ? 'group' : 'radiogroup'}>
+    <div className={gridClass ?? 'flex flex-wrap gap-2'} role={multi ? 'group' : 'radiogroup'}>
       {options.map((option) => {
         const active = isActive(option);
         return (
@@ -111,10 +131,10 @@ function ChoicePills<T extends string>({
             aria-checked={active}
             onClick={() => onChange(option)}
             className={cn(
-              'min-h-10 rounded-xl border px-3.5 py-2 text-sm font-medium transition-all',
+              'min-h-11 rounded-xl border px-3 py-2 text-center text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400',
               active
                 ? 'border-indigo-500 bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-[0_6px_16px_rgba(99,102,241,0.35)]'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800',
+                : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-400 hover:bg-indigo-50 [.dark_&]:border-slate-600 [.dark_&]:bg-slate-800 [.dark_&]:text-slate-100 [.dark_&]:hover:border-indigo-400 [.dark_&]:hover:bg-slate-700',
             )}
           >
             {labels?.[option] ?? option}
@@ -225,6 +245,7 @@ export function OnlineClassesRegistrationDialog({ open, onOpenChange, onNavigate
         token,
       );
       setSubmitted(true);
+      requestAnimationFrame(() => document.querySelector('[data-slot="dialog-content"]')?.scrollTo({ top: 0 }));
     } catch (err) {
       handleApiError(err, 'Could not submit your registration. Please try again.');
     } finally {
@@ -250,38 +271,45 @@ export function OnlineClassesRegistrationDialog({ open, onOpenChange, onNavigate
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="gap-0 overflow-x-hidden border-0 p-0 sm:max-w-2xl md:max-w-2xl">
+      <DialogContent
+        className={cn(
+          'block w-[calc(100%-1rem)] max-w-[calc(100%-1rem)] gap-0 overflow-x-hidden rounded-2xl border border-slate-200 bg-slate-50 p-0 text-slate-900',
+          '[.dark_&]:border-slate-700 [.dark_&]:bg-slate-950 [.dark_&]:text-slate-100 sm:w-full sm:max-w-2xl md:max-w-2xl',
+          // Close (X) button sits on the coloured header.
+          '[&>button:last-child]:top-3 [&>button:last-child]:right-3 [&>button:last-child]:rounded-full [&>button:last-child]:bg-white/20 [&>button:last-child]:p-1.5 [&>button:last-child]:text-white [&>button:last-child]:opacity-100',
+        )}
+      >
         {!submitted ? (
           <form onSubmit={submit} noValidate>
-            <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-amber-500 px-6 pb-6 pt-7 text-white">
+            <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-amber-500 px-4 pb-5 pt-6 pr-12 text-white sm:px-6 sm:pb-6 sm:pt-7">
               <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/15 blur-2xl" aria-hidden />
               <div className="relative flex items-start gap-3">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur">
+                <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur min-[400px]:flex">
                   <GraduationCap className="h-6 w-6" />
                 </span>
                 <div>
-                  <DialogTitle className="text-xl font-bold text-white">Register for Online Classes</DialogTitle>
-                  <DialogDescription className="mt-1 text-sm text-white/85">
+                  <DialogTitle className="text-lg font-bold leading-tight text-white sm:text-xl">Register for Online Classes</DialogTitle>
+                  <DialogDescription className="mt-1 text-[13px] leading-snug text-white/90 sm:text-sm">
                     Live classes with NUST alumni and gold medalists. Fill in your details and our team will confirm your seat on WhatsApp.
                   </DialogDescription>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-4 bg-slate-50 px-4 py-5 sm:px-6 dark:bg-slate-950">
+            <div className="space-y-3 bg-slate-50 px-3 py-4 sm:space-y-4 sm:px-6 sm:py-5 [.dark_&]:bg-slate-950">
               <Section step={1} title="Your details">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <FieldBlock label="Full name" required htmlFor="oc-name">
-                    <Input id="oc-name" value={form.fullName} onChange={(e) => set('fullName', e.target.value)} placeholder="e.g. Ali Khan" autoComplete="name" maxLength={80} />
+                    <TextInput id="oc-name" value={form.fullName} onChange={(e) => set('fullName', e.target.value)} placeholder="e.g. Ali Khan" autoComplete="name" maxLength={80} />
                   </FieldBlock>
                   <FieldBlock label="WhatsApp number" required htmlFor="oc-whatsapp">
-                    <Input id="oc-whatsapp" value={form.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} placeholder="03XX XXXXXXX" inputMode="tel" autoComplete="tel" maxLength={20} />
+                    <TextInput id="oc-whatsapp" value={form.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} placeholder="03XX XXXXXXX" inputMode="tel" autoComplete="tel" maxLength={20} />
                   </FieldBlock>
                   <FieldBlock label="Email address" htmlFor="oc-email">
-                    <Input id="oc-email" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="you@example.com" autoComplete="email" maxLength={120} />
+                    <TextInput id="oc-email" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="you@example.com" autoComplete="email" maxLength={120} />
                   </FieldBlock>
                   <FieldBlock label="City" required htmlFor="oc-city">
-                    <Input id="oc-city" value={form.city} onChange={(e) => set('city', e.target.value)} placeholder="e.g. Islamabad" autoComplete="address-level2" maxLength={60} />
+                    <TextInput id="oc-city" value={form.city} onChange={(e) => set('city', e.target.value)} placeholder="e.g. Islamabad" autoComplete="address-level2" maxLength={60} />
                   </FieldBlock>
                 </div>
               </Section>
@@ -291,6 +319,7 @@ export function OnlineClassesRegistrationDialog({ open, onOpenChange, onNavigate
                   <ChoicePills<FscGroup>
                     options={['pre-engineering', 'pre-medical']}
                     labels={FSC_GROUP_LABELS}
+                    gridClass="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
                     value={form.fscGroup}
                     onChange={(v) => set('fscGroup', v)}
                   />
@@ -299,18 +328,19 @@ export function OnlineClassesRegistrationDialog({ open, onOpenChange, onNavigate
                   <ChoicePills<FscPart>
                     options={['part-1', 'part-2']}
                     labels={FSC_PART_LABELS}
+                    gridClass="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
                     value={form.fscPart}
                     onChange={(v) => set('fscPart', v)}
                   />
                 </FieldBlock>
                 <FieldBlock label="Preferred study program / NUST program" htmlFor="oc-program">
-                  <Input id="oc-program" value={form.preferredProgram} onChange={(e) => set('preferredProgram', e.target.value)} placeholder="e.g. Electrical Engineering" maxLength={100} />
+                  <TextInput id="oc-program" value={form.preferredProgram} onChange={(e) => set('preferredProgram', e.target.value)} placeholder="e.g. Electrical Engineering" maxLength={100} />
                 </FieldBlock>
                 <FieldBlock label="Which NET are you preparing for?" required>
-                  <ChoicePills options={NET_ATTEMPT_OPTIONS} value={form.netAttempt as (typeof NET_ATTEMPT_OPTIONS)[number] | ''} onChange={(v) => set('netAttempt', v)} />
+                  <ChoicePills options={NET_ATTEMPT_OPTIONS} gridClass="grid grid-cols-2 gap-2 min-[420px]:grid-cols-4" value={form.netAttempt as (typeof NET_ATTEMPT_OPTIONS)[number] | ''} onChange={(v) => set('netAttempt', v)} />
                 </FieldBlock>
                 <FieldBlock label="Subjects you want help with" required>
-                  <ChoicePills multi options={ONLINE_CLASS_SUBJECTS} value={form.subjects as (typeof ONLINE_CLASS_SUBJECTS)[number][]} onChange={toggleSubject} />
+                  <ChoicePills multi gridClass="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" options={ONLINE_CLASS_SUBJECTS} value={form.subjects as (typeof ONLINE_CLASS_SUBJECTS)[number][]} onChange={toggleSubject} />
                 </FieldBlock>
               </Section>
 
@@ -319,14 +349,15 @@ export function OnlineClassesRegistrationDialog({ open, onOpenChange, onNavigate
                   <ChoicePills<'yes' | 'no'>
                     options={['yes', 'no']}
                     labels={{ yes: 'Yes', no: 'No' }}
+                    gridClass="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
                     value={form.appearedInNetBefore === null ? '' : form.appearedInNetBefore ? 'yes' : 'no'}
                     onChange={(v) => set('appearedInNetBefore', v === 'yes')}
                   />
                 </FieldBlock>
                 {form.appearedInNetBefore ? (
-                  <div className="space-y-4 rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 dark:border-indigo-500/30 dark:bg-indigo-950/30">
+                  <div className="space-y-4 rounded-xl border border-indigo-200 bg-indigo-50 p-3 [.dark_&]:border-indigo-500/40 [.dark_&]:bg-indigo-950/40">
                     <FieldBlock label="Which NET?" required>
-                      <ChoicePills options={NET_ATTEMPT_OPTIONS} value={form.previousNet as (typeof NET_ATTEMPT_OPTIONS)[number] | ''} onChange={(v) => set('previousNet', v)} />
+                      <ChoicePills options={NET_ATTEMPT_OPTIONS} gridClass="grid grid-cols-2 gap-2 min-[420px]:grid-cols-4" value={form.previousNet as (typeof NET_ATTEMPT_OPTIONS)[number] | ''} onChange={(v) => set('previousNet', v)} />
                     </FieldBlock>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <FieldBlock label="Year" required htmlFor="oc-year">
@@ -334,7 +365,7 @@ export function OnlineClassesRegistrationDialog({ open, onOpenChange, onNavigate
                           id="oc-year"
                           value={form.previousNetYear}
                           onChange={(e) => set('previousNetYear', e.target.value)}
-                          className="border-input h-9 w-full rounded-md border bg-white px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:bg-slate-900"
+                          className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 outline-none focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-400/40 [.dark_&]:border-slate-600 [.dark_&]:bg-slate-800 [.dark_&]:text-slate-100 [.dark_&]:[color-scheme:dark] sm:text-sm"
                         >
                           <option value="">Select year</option>
                           {yearOptions.map((y) => (
@@ -343,41 +374,43 @@ export function OnlineClassesRegistrationDialog({ open, onOpenChange, onNavigate
                         </select>
                       </FieldBlock>
                       <FieldBlock label="Score (out of 200)" required htmlFor="oc-score">
-                        <Input id="oc-score" value={form.previousNetScore} onChange={(e) => set('previousNetScore', e.target.value.replace(/[^0-9.]/g, ''))} placeholder="e.g. 135" inputMode="decimal" maxLength={6} />
+                        <TextInput id="oc-score" value={form.previousNetScore} onChange={(e) => set('previousNetScore', e.target.value.replace(/[^0-9.]/g, ''))} placeholder="e.g. 135" inputMode="decimal" maxLength={6} />
                       </FieldBlock>
                     </div>
                   </div>
                 ) : null}
               </Section>
 
-              {error ? (
-                <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-200">
+
+            </div>
+            <div className="sticky bottom-0 z-10 border-t border-slate-200 bg-white/95 px-3 py-3 backdrop-blur sm:px-6 [.dark_&]:border-slate-700 [.dark_&]:bg-slate-900/95">
+                {error ? (
+                <p role="alert" className="mb-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 [.dark_&]:border-rose-500/40 [.dark_&]:bg-rose-950/40 [.dark_&]:text-rose-200">
                   {error}
                 </p>
               ) : null}
-
-              <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
-                <Button type="button" variant="outline" className="min-h-11 rounded-xl" onClick={() => handleOpenChange(false)} disabled={submitting}>
+              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button type="button" className={SECONDARY_BTN} onClick={() => handleOpenChange(false)} disabled={submitting}>
                   Cancel
-                </Button>
-                <Button
+                </button>
+                <button
                   type="submit"
-                  className="min-h-11 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 text-white shadow-md hover:from-indigo-500 hover:to-violet-500"
+                  className={PRIMARY_BTN}
                   disabled={submitting}
                 >
                   {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                   Submit registration
-                </Button>
+                </button>
               </div>
             </div>
           </form>
         ) : (
           <div>
-            <div className="bg-gradient-to-br from-emerald-500 to-teal-600 px-6 pb-6 pt-8 text-center text-white">
+            <div className="bg-gradient-to-br from-emerald-500 to-teal-600 px-4 pb-6 pt-8 text-center text-white sm:px-6">
               <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/20">
                 <CheckCircle2 className="h-8 w-8" />
               </span>
-              <DialogTitle className="mt-3 text-xl font-bold text-white">Registration received!</DialogTitle>
+              <DialogTitle className="mt-3 text-lg font-bold text-white sm:text-xl">Registration received!</DialogTitle>
               <DialogDescription className="mx-auto mt-1 max-w-md text-sm text-white/90">
                 Thank you{form.fullName ? `, ${form.fullName.split(' ')[0]}` : ''}. A member of our team will contact you on WhatsApp
                 {form.whatsapp ? ` (${form.whatsapp})` : ''} shortly to confirm your seat.
@@ -387,12 +420,12 @@ export function OnlineClassesRegistrationDialog({ open, onOpenChange, onNavigate
               </p>
             </div>
 
-            <div className="space-y-4 bg-slate-50 px-4 py-5 sm:px-6 dark:bg-slate-950">
+            <div className="space-y-4 bg-slate-50 px-3 py-4 sm:px-6 sm:py-5 [.dark_&]:bg-slate-950">
               <div>
-                <h3 className="flex items-center gap-2 text-base font-semibold text-indigo-950 dark:text-slate-100">
+                <h3 className="flex items-center gap-2 text-base font-semibold text-indigo-950 [.dark_&]:text-slate-100">
                   <Sparkles className="h-4 w-4 text-amber-500" /> Want to stand out in the crowd?
                 </h3>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                <p className="mt-1 text-sm text-slate-600 [.dark_&]:text-slate-300">
                   Classes teach you the concepts — practice is what gets you the merit. Thousands of students sit NET every year;
                   these NET360 tools on the website help you practise more, find your weak areas, and stay ahead of the competition.
                 </p>
@@ -400,45 +433,41 @@ export function OnlineClassesRegistrationDialog({ open, onOpenChange, onNavigate
 
               <div className="grid gap-3 sm:grid-cols-2">
                 {pricing.modules.map(({ key, icon: Icon, title, description, price }) => (
-                  <div key={key} className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200">
+                  <div key={key} className="flex min-w-0 gap-3 rounded-2xl border border-slate-200 bg-white p-3 [.dark_&]:border-slate-700 [.dark_&]:bg-slate-900">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 [.dark_&]:bg-indigo-500/20 [.dark_&]:text-indigo-200">
                       <Icon className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">{description}</p>
-                      <p className="mt-1 text-sm font-semibold text-violet-700 dark:text-violet-300">
-                        {formatPkr(price)} <span className="text-xs font-normal text-slate-500">/ 6 months</span>
+                      <p className="text-sm font-semibold text-slate-900 [.dark_&]:text-slate-100">{title}</p>
+                      <p className="text-xs text-slate-500 [.dark_&]:text-slate-400">{description}</p>
+                      <p className="mt-1 text-sm font-semibold text-violet-700 [.dark_&]:text-violet-300">
+                        {formatPkr(price)} <span className="text-xs font-normal text-slate-500 [.dark_&]:text-slate-400">/ 6 months</span>
                       </p>
                     </div>
                   </div>
                 ))}
               </div>
 
-              <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 p-4 text-center dark:border-amber-500/30 dark:from-amber-950/40 dark:to-orange-950/30">
-                <p className="text-sm text-slate-700 dark:text-slate-200">
+              <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 p-4 text-center [.dark_&]:border-amber-500/30 [.dark_&]:from-amber-950/40 [.dark_&]:to-orange-950/30">
+                <p className="text-sm text-slate-700 [.dark_&]:text-slate-200">
                   All 4 modules together: <span className="font-semibold">{formatPkr(pricing.total)}</span> for 6 months
                 </p>
-                <p className="mt-1 text-2xl font-extrabold text-orange-600 dark:text-amber-300">
+                <p className="mt-1 text-xl font-extrabold text-orange-600 sm:text-2xl [.dark_&]:text-amber-300">
                   Just about PKR {pricing.perDay} per day
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Less than the cost of a cup of tea — for your NUST admission.</p>
+                <p className="text-xs text-slate-500 [.dark_&]:text-slate-400">Less than the cost of a cup of tea — for your NUST admission.</p>
               </div>
 
-              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                <Button type="button" variant="outline" className="min-h-11 rounded-xl" onClick={() => handleOpenChange(false)}>
+            </div>
+            <div className="sticky bottom-0 z-10 flex flex-col-reverse gap-2 border-t border-slate-200 bg-white/95 px-3 py-3 backdrop-blur sm:flex-row sm:justify-end sm:px-6 [.dark_&]:border-slate-700 [.dark_&]:bg-slate-900/95">
+                <button type="button" className={SECONDARY_BTN} onClick={() => handleOpenChange(false)}>
                   Maybe later
-                </Button>
+                </button>
                 {onNavigate ? (
-                  <Button
-                    type="button"
-                    className="min-h-11 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 text-white shadow-md hover:from-indigo-500 hover:to-violet-500"
-                    onClick={goToSubscription}
-                  >
+                  <button type="button" className={PRIMARY_BTN} onClick={goToSubscription}>
                     View paid features
-                  </Button>
+                  </button>
                 ) : null}
-              </div>
             </div>
           </div>
         )}
