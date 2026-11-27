@@ -31,6 +31,24 @@ function injectS3PreconnectPlugin(_mode: string): Plugin {
   }
 }
 
+/** Google AdSense publisher (website only). */
+const ADSENSE_CLIENT = 'ca-pub-3753880887983252'
+
+/**
+ * Adds the AdSense script to the website's <head>. Skipped for the Android app
+ * build (`--mode android`), because AdSense is not allowed inside apps.
+ */
+function adsenseHeadPlugin(mode: string): Plugin {
+  return {
+    name: 'net360-adsense-head',
+    transformIndexHtml(html) {
+      if (mode === 'android' || html.includes('adsbygoogle.js')) return html
+      const tag = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>`
+      return html.replace('</head>', `    ${tag}\n  </head>`)
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const devApiOrigin = String(env.VITE_API_URL || env.VITE_API_BASE_URL || '').trim()
@@ -44,6 +62,7 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       injectS3PreconnectPlugin(mode),
+      adsenseHeadPlugin(mode),
       writeDistVersionJsonPlugin(),
       ...(analyzeBundle
         ? [
