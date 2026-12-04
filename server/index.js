@@ -16433,6 +16433,101 @@ app.get('/api/admin/paid-services/users', authMiddleware, requireAdmin, async (r
   });
 });
 
+// Read-only list of every student who has been given paid access (by admin grant or payment).
+// Used by the "Paid Access Users" toggle in the admin Subscriptions section.
+app.get('/api/admin/paid-access/users', authMiddleware, requireAdmin, async (_req, res) => {
+  try {
+    const nowMs = Date.now();
+    const grantKeys = [
+      ...['tests', 'preparation', 'community', 'videos'].map((key) => ({ key, label: key, path: `paidServices.${key}` })),
+      { key: 'mentorManual', label: 'ai_mentor', path: 'accessControls.mentorManual' },
+      { key: 'preparationManual', label: 'preparation_legacy', path: 'accessControls.preparationManual' },
+    ];
+    const grantedStatuses = ['active', 'expired', 'revoked'];
+    const orFilters = [
+      ...grantKeys.map(({ path: p }) => ({ [`${p}.status`]: { $in: grantedStatuses } })),
+      { 'subscription.status': { $in: ['active', 'expired', 'cancelled'] }, 'subscription.planId': { $nin: ['', null] } },
+    ];
+    const users = await UserModel.find(
+      { role: { $ne: 'admin' }, $or: orFilters },
+      { email: 1, firstName: 1, lastName: 1, subscription: 1, paidServices: 1, accessControls: 1, updatedAt: 1 },
+    ).sort({ updatedAt: -1 }).limit(2000).lean();
+
+    const isTrialGrant = (grant) => {
+      const source = String(grant?.source || '').toLowerCase();
+      const notes = String(grant?.notes || '').toLowerCase();
+      return source === 'trial' || (source === 'legacy_migrated' && notes.includes('free-trial'));
+    };
+    const toIso = (value) => {
+      if (!value) return null;
+      const d = new Date(value);
+      return Number.isNaN(d.getTime()) ? null : d.toISOString();
+    };
+
+    const rows = [];
+    for (const user of users || []) {
+      const grants = [];
+      for (const { key, label } of grantKeys) {
+        const raw = key === 'mentorManual' || key === 'preparationManual'
+          ? user.accessControls?.[key]
+          : user.paidServices?.[key];
+        const grant = normalizeManualGrant(raw);
+        if (!grantedStatuses.includes(String(grant.status || ''))) continue;
+        if (isTrialGrant(grant)) continue;
+        const active = isGrantActive(grant, nowMs);
+        grants.push({
+          service: label,
+          status: active ? 'active' : (grant.status === 'revoked' ? 'revoked' : 'expired'),
+          source: String(grant.source || ''),
+          startsAt: toIso(grant.startsAt),
+          expiresAt: toIso(grant.expiresAt),
+          grantedAt: toIso(grant.grantedAt),
+          grantedByEmail: String(grant.grantedByEmail || ''),
+          notes: String(grant.notes || ''),
+        });
+      }
+      const sub = user.subscription || {};
+      if (sub.planId && ['active', 'expired', 'cancelled'].includes(String(sub.status || ''))) {
+        const expiresMs = sub.expiresAt ? new Date(sub.expiresAt).getTime() : NaN;
+        const subActive = sub.status === 'active' && Number.isFinite(expiresMs) && expiresMs > nowMs;
+        grants.push({
+          service: 'subscription',
+          status: subActive ? 'active' : 'expired',
+          source: String(sub.paymentGateway || (String(sub.paymentReference || '').startsWith('admin-') ? 'admin' : 'payment')),
+          startsAt: toIso(sub.startedAt),
+          expiresAt: toIso(sub.expiresAt),
+          grantedAt: toIso(sub.lastActivatedAt || sub.startedAt),
+          grantedByEmail: '',
+          notes: String(sub.planId || ''),
+        });
+      }
+      if (!grants.length) continue;
+      const hasActive = grants.some((g) => g.status === 'active');
+      const latestExpiry = grants
+        .map((g) => (g.expiresAt ? new Date(g.expiresAt).getTime() : 0))
+        .reduce((a, b) => Math.max(a, b), 0);
+      rows.push({
+        id: String(user._id),
+        email: user.email || '',
+        firstName: user.firstName || '',
+        lastName: user.lastName || '',
+        hasActiveAccess: hasActive,
+        latestExpiresAt: latestExpiry ? new Date(latestExpiry).toISOString() : null,
+        grants,
+      });
+    }
+
+    res.json({
+      total: rows.length,
+      activeCount: rows.filter((r) => r.hasActiveAccess).length,
+      users: rows,
+    });
+  } catch (error) {
+    console.error('[admin] paid-access users failed', error);
+    res.status(500).json({ error: 'Could not load paid access users.' });
+  }
+});
+
 app.post('/api/admin/paid-services/:userId/grant', authMiddleware, requireAdmin, async (req, res) => {
   const userId = String(req.params.userId || '').trim();
   const selected = normalizeSelectedPaidServices(req.body?.services);

@@ -80,6 +80,7 @@ import { AdminSitePromoImages } from './AdminSitePromoImages';
 import { AdminSubscriptionPlans } from './AdminSubscriptionPlans';
 import { AdminOnlineClasses } from './AdminOnlineClasses';
 import { AdminOnlineClassRegistrations } from './AdminOnlineClassRegistrations';
+import { AdminPaidAccessUsers } from './AdminPaidAccessUsers';
 import { ClosingMeritsPanel } from './ClosingMeritsPanel';
 import type { SubjectKey } from '../app/lib/mcq';
 import {
@@ -11500,6 +11501,7 @@ export default function AdminApp() {
         </TabsContent>
 
         <TabsContent value="subscriptions" className="space-y-4">
+          <AdminPaidAccessUsers />
           <Card className="border-emerald-200 bg-gradient-to-br from-emerald-50/80 to-white">
             <CardHeader>
               <CardTitle>Global Free Access</CardTitle>
