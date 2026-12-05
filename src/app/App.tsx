@@ -1197,6 +1197,22 @@ export default function App() {
               {activeTab !== 'profile' ? (
                 <Suspense fallback={<PageRouteFallback />}>{mainSection}</Suspense>
               ) : null}
+              {!isNativeRuntime ? (
+                <footer className="net360-site-footer mx-auto mt-8 flex max-w-5xl flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-t border-indigo-100 px-4 pb-4 pt-5 text-[13px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                  {[
+                    ['/learn', 'NET guides'],
+                    ['/about', 'About'],
+                    ['/contact', 'Contact'],
+                    ['/privacy-policy', 'Privacy Policy'],
+                    ['/terms', 'Terms'],
+                  ].map(([href, label]) => (
+                    <a key={href} href={href} className="hover:text-indigo-700 dark:hover:text-indigo-200">
+                      {label}
+                    </a>
+                  ))}
+                  <span className="w-full text-center text-[12px] sm:w-auto">© {new Date().getFullYear()} NET360 Preparation</span>
+                </footer>
+              ) : null}
             </main>
           </section>
         </div>

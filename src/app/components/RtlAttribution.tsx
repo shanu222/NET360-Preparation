@@ -1,7 +1,7 @@
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from './ui/dialog';
 
 const RTL_LOGO = '/rtl-logo.jpg';
-const RTL_EMAIL = 'shahnawaz@sustainablesoluiton360.com';
+const RTL_EMAIL = 'shahnawaz@sustainablesolution360.com';
 
 const FACTS = [
   { label: 'CEO', value: 'Shahnawaz' },
