@@ -304,7 +304,7 @@ write('contact.html', page({
   body: `<p class="kicker">Contact</p><h1>Contact us</h1><p class="lead">Questions about your account, a subscription, a question you think is wrong, or a partnership? We are happy to help.</p>
 <article>
 <dl>
-<dt>Email</dt><dd><a href="mailto:shahnawaz@sustainablesolution360.com">shahnawaz@sustainablesolution360.com</a></dd>
+<dt>Email</dt><dd><a href="mailto:shanu1998end@gmail.com">shanu1998end@gmail.com</a><br><a href="mailto:shahnawaz@sustainablesolution360.com">shahnawaz@sustainablesolution360.com</a></dd>
 <dt>WhatsApp</dt><dd>+92 340 3318127</dd>
 <dt>In the app</dt><dd>Signed-in students can use the chat button at the top of any page to reach our support team.</dd>
 <dt>Company</dt><dd>Resilience Technologies Labs (SMC-Private) Limited, Islamabad, Pakistan</dd>

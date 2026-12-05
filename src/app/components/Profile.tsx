@@ -1167,7 +1167,7 @@ export const Profile = memo(function Profile({ onNavigate }: ProfileProps) {
                   <a href="/delete-account" className="underline underline-offset-2 hover:text-indigo-900">
                     How To Delete Your Account
                   </a>
-                  <a href="mailto:support@net360preparation.com" className="underline underline-offset-2 hover:text-indigo-900">
+                  <a href="mailto:shanu1998end@gmail.com?cc=shahnawaz@sustainablesolution360.com" className="underline underline-offset-2 hover:text-indigo-900">
                     Contact Support
                   </a>
                 </div>

@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 
-const SUPPORT_EMAIL = 'support@net360preparation.com';
+const SUPPORT_EMAIL = 'shanu1998end@gmail.com';
+const SUPPORT_EMAIL_2 = 'shahnawaz@sustainablesolution360.com';
 
 function LegalShell({
   title,
@@ -88,6 +89,10 @@ export function PrivacyPolicyPage() {
           For privacy or data requests, contact:{' '}
           <a className="text-indigo-700 underline underline-offset-2" href={`mailto:${SUPPORT_EMAIL}`}>
             {SUPPORT_EMAIL}
+          </a>{' '}
+          or{' '}
+          <a className="text-indigo-700 underline underline-offset-2" href={`mailto:${SUPPORT_EMAIL_2}`}>
+            {SUPPORT_EMAIL_2}
           </a>
           .
         </p>
@@ -158,6 +163,10 @@ export function TermsPage() {
           For terms questions, contact{' '}
           <a className="text-indigo-700 underline underline-offset-2" href={`mailto:${SUPPORT_EMAIL}`}>
             {SUPPORT_EMAIL}
+          </a>{' '}
+          or{' '}
+          <a className="text-indigo-700 underline underline-offset-2" href={`mailto:${SUPPORT_EMAIL_2}`}>
+            {SUPPORT_EMAIL_2}
           </a>
           .
         </p>
@@ -203,8 +212,12 @@ export function DeleteAccountHelpPage() {
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">For assistance contact</h2>
         <p>
-          <a className="text-indigo-700 underline underline-offset-2" href="mailto:shanu1998end@gmail.com">
-            shanu1998end@gmail.com
+          <a className="text-indigo-700 underline underline-offset-2" href={`mailto:${SUPPORT_EMAIL}`}>
+            {SUPPORT_EMAIL}
+          </a>{' '}
+          or{' '}
+          <a className="text-indigo-700 underline underline-offset-2" href={`mailto:${SUPPORT_EMAIL_2}`}>
+            {SUPPORT_EMAIL_2}
           </a>
         </p>
       </section>
