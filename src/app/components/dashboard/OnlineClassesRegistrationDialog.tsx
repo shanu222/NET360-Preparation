@@ -25,7 +25,7 @@ import {
   type OnlineClassRegistrationInput,
 } from '../../lib/onlineClasses';
 import { isVideosOfferActive, useSubscriptionPlans } from '../../lib/subscriptionPlans';
-import { handleApiError } from '../../lib/userToast';
+import { handleApiError, showErrorToast } from '../../lib/userToast';
 import { cn } from '../ui/utils';
 
 interface Props {
@@ -146,7 +146,7 @@ function ChoicePills<T extends string>({
 }
 
 export function OnlineClassesRegistrationDialog({ open, onOpenChange, onNavigate }: Props) {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const { profile } = useAppData();
   const plans = useSubscriptionPlans();
   const [form, setForm] = useState<OnlineClassRegistrationInput>(EMPTY_FORM);
@@ -231,6 +231,15 @@ export function OnlineClassesRegistrationDialog({ open, onOpenChange, onNavigate
       setError(problem);
       return;
     }
+    const sendToLogin = () => {
+      showErrorToast('Please login first to register for Online Classes. Redirecting to login...');
+      onOpenChange(false);
+      onNavigate?.('profile');
+    };
+    if (!token && !user) {
+      sendToLogin();
+      return;
+    }
     setSubmitting(true);
     try {
       await apiRequest(
@@ -247,7 +256,12 @@ export function OnlineClassesRegistrationDialog({ open, onOpenChange, onNavigate
       setSubmitted(true);
       requestAnimationFrame(() => document.querySelector('[data-slot="dialog-content"]')?.scrollTo({ top: 0 }));
     } catch (err) {
-      handleApiError(err, 'Could not submit your registration. Please try again.');
+      const msg = err instanceof Error ? err.message : '';
+      if (/missing authentication|authentication token|unauthori[sz]ed|login|sign in|session (has )?expired/i.test(msg)) {
+        sendToLogin();
+      } else {
+        handleApiError(err, 'Could not submit your registration. Please try again.');
+      }
     } finally {
       setSubmitting(false);
     }
