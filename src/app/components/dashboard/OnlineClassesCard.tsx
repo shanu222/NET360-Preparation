@@ -3,6 +3,8 @@ import { GraduationCap } from 'lucide-react';
 import { isNativeRuntime } from '../../lib/nativeDiagnostics';
 import { openOnlineClassesWhatsApp, useOnlineClassesContent } from '../../lib/onlineClasses';
 import { Button } from '../ui/button';
+import { useAuth } from '../../context/AuthContext';
+import { showErrorToast } from '../../lib/userToast';
 import { OnlineClassesRegistrationDialog } from './OnlineClassesRegistrationDialog';
 
 interface OnlineClassesCardProps {
@@ -13,9 +15,22 @@ export function OnlineClassesCard({ onNavigate }: OnlineClassesCardProps = {}) {
   const content = useOnlineClassesContent();
   const nativeApp = isNativeRuntime();
   const [formOpen, setFormOpen] = useState(false);
+  const { user, token, loading: authLoading } = useAuth();
 
   // Android app keeps the WhatsApp flow; the website opens the registration form.
-  const register = () => (nativeApp ? openOnlineClassesWhatsApp() : setFormOpen(true));
+  // Registration is tied to the student's account, so visitors must log in first.
+  const register = () => {
+    if (nativeApp) {
+      openOnlineClassesWhatsApp();
+      return;
+    }
+    if (!authLoading && !user && !token) {
+      showErrorToast('Please login first to register for Online Classes. Redirecting to login...');
+      onNavigate?.('profile');
+      return;
+    }
+    setFormOpen(true);
+  };
 
   if (nativeApp) {
     return (
